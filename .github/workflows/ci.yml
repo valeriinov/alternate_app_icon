@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+      - name: Install the example packages
+        working-directory: example
+        run: flutter pub get
+
+      - name: Analyze the example
+        working-directory: example
+        run: flutter analyze
+
+      - name: Build the example
+        working-directory: example
+        run: flutter build apk --debug
+
+      - name: Test the Android plugin
+        working-directory: example/android
+        run: ./gradlew :alternate_app_icon:testDebugUnitTest
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the Flutter version
+        id: fvm
+        run: echo "flutter=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.fvm.outputs.flutter }}
+          channel: stable
+          cache: true
+
+      - name: Install the example packages
+        working-directory: example
+        run: flutter pub get
+
+      - name: Build with Swift Package Manager
+        working-directory: example
+        run: flutter build ios --simulator --no-codesign
+
+      - name: Test the iOS plugin
+        working-directory: example/ios
+        run: |
+          udid=$(xcrun simctl list devices available -j \
+            | jq -r '[.devices | to_entries[] | select(.key | contains("iOS")) | .value[] | select(.name | startswith("iPhone"))][0].udid')
+          xcodebuild test \
+            -workspace Runner.xcworkspace \
+            -scheme Runner \
+            -only-testing:RunnerTests \
+            -destination "platform=iOS Simulator,id=$udid" \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Build with CocoaPods
+        working-directory: example
+        run: |
+          flutter config --no-enable-swift-package-manager
+          flutter clean
+          # The Swift Package Manager build adds a file reference to the
+          # plugin's Swift package, which CocoaPods cannot resolve.
+          sed -i '' '/78DABEA22ED26510000E7860/d' ios/Runner.xcodeproj/project.pbxproj
+          flutter pub get
+          flutter build ios --simulator --no-codesign
