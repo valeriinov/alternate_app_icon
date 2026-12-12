@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alternate_app_icon guide</title>
+<meta name="claude:search" content="Guide to the Flutter plugin alternate_app_icon: change the launcher icon on Android and iOS at runtime without closing the app. Android alias scheme, iOS behaviour, generator config, manual setup, API, limitations, troubleshooting. English with a Ukrainian translation.">
+<style data-team-doc>/* team-doc: neutral style for team documents (guide, runbook, research). Light only, system fonts. */
+:root {
+  --brand: #0F766E; --brand-strong: #0F766E; --brand-soft: #E3F4F1; --brand-line: #BFE3DD; --brand-bg2: #F1FAF8;
+  --ground: #F7F6F3; --surface: #FFFFFF; --line: #E7E4DE; --track: #EDEBE6;
+  --ink: #1C1A17; --muted: #6B665E; --code-bg: #EDEBE6;
+  --ok-soft: #E8F5EC; --ok-ink: #2F8F4E; --warn-soft: #FEF3E2; --warn-ink: #8A4A0B; --bad-soft: #FCEBEC; --bad-ink: #B4232F;
+  --app: #45413B; --app-soft: #EDEBE6; --app-line: #D9D5CD; --app-bg: #FAF9F7;
+  --shadow: 0 1px 3px rgba(28,26,23,.06), 0 10px 28px -18px rgba(28,26,23,.25);
+  --font-body: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+  --font-mono: Menlo, ui-monospace, "SF Mono", monospace;
+  color-scheme: light;
+}
+html[lang="en"] [data-l="uk"], html[lang="uk"] [data-l="en"] { display: none !important; }
+* { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { background: var(--ground); color: var(--ink); font: 15px/1.55 var(--font-body); margin: 0;
+  padding: 0 max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); overflow-x: clip; }
+.wrap { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.wrap.wide { max-width: 980px; }
+
+/* Header */
+header { padding-top: 28px; display: grid; gap: 14px; }
+.brand-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.brand-row > div:not(.lang) { flex: 1 1 200px; min-width: 0; }
+.logo { width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--brand); color: #fff; display: grid; place-items: center; font: 700 14px/1 var(--font-body); }
+.eyebrow { font: 700 11px/1.2 var(--font-body); letter-spacing: .08em; text-transform: uppercase; color: var(--brand); margin: 0 0 4px; }
+h1 { font: 700 22px/1.25 var(--font-body); margin: 0; letter-spacing: -.01em; overflow-wrap: anywhere; }
+h2 { font: 700 18px/1.3 var(--font-body); margin: 0; }
+h3 { font: 700 15px/1.3 var(--font-body); margin: 0; }
+p { margin: 0; }
+.sub { color: var(--muted); font-size: 14px; max-width: 64ch; }
+.lang { display: flex; gap: 2px; padding: 3px; background: var(--track); border-radius: 10px; flex: none; align-self: start; }
+.lang button { font: 700 12px/1 var(--font-body); border: 0; background: transparent; color: var(--muted); padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(28,26,23,.12); }
+
+/* Tabs: .tabs for pages, .subtabs for options or packages inside a page */
+.tabs, .subtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; border-radius: 12px; justify-self: start; max-width: 100%; }
+.tabs { background: var(--track); }
+.subtabs { border: 1px solid var(--line); background: var(--surface); }
+.tabs button, .subtabs button { font: 700 14px/1 var(--font-body); border: 0; background: transparent; color: var(--muted); padding: 9px 14px; border-radius: 9px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.subtabs button { font-size: 13px; padding: 8px 11px; }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(28,26,23,.12); }
+.subtabs button[aria-selected="true"] { background: var(--brand-soft); color: var(--brand-strong); }
+.panel, .subpanel { display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
+.subpanel { gap: 12px; }
+.panel[hidden], .subpanel[hidden] { display: none; }
+
+/* Sections and boxes */
+section { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.stage-head { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; }
+.stage-head .k { font: 500 12px/1 var(--font-mono); color: var(--muted); }
+.step, .box { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow); }
+.body, .box { min-width: 0; display: grid; gap: 8px; align-content: start; }
+ol.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+.step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 12px; }
+.step::before { counter-increment: s; content: counter(s); width: 28px; height: 28px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-strong); display: grid; place-items: center; font: 700 13px/1 var(--font-body); }
+.body { padding-top: 3px; }
+.t { font-weight: 700; }
+ul, ol.plain { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+a { color: var(--brand); text-underline-offset: 2px; }
+a.box { color: inherit; text-decoration: none; } a.box:hover { border-color: var(--brand-line); }
+:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.small { font-size: 13.5px; color: var(--muted); }
+.cards { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.cards.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cards.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* Tags and callouts */
+.tag { font: 700 12px/1 var(--font-body); padding: 5px 9px; border-radius: 999px; justify-self: start; background: var(--brand-soft); color: var(--brand-strong); white-space: nowrap; }
+.tag.ok { background: var(--ok-soft); color: var(--ok-ink); }
+.tag.warn { background: var(--warn-soft); color: var(--warn-ink); }
+.tag.bad { background: var(--bad-soft); color: var(--bad-ink); }
+.tag.app { background: var(--app-soft); color: var(--app); }
+.callout { padding: 10px 14px; border-radius: 12px; background: var(--brand-soft); font-size: 14px; }
+.callout b { color: var(--brand-strong); }
+.callout.ok { background: var(--ok-soft); } .callout.ok b { color: var(--ok-ink); }
+.callout.warn { background: var(--warn-soft); } .callout.warn b { color: var(--warn-ink); }
+.callout.bad { background: var(--bad-soft); } .callout.bad b { color: var(--bad-ink); }
+
+/* Code, values, copy */
+code, kbd { font-family: var(--font-mono); font-size: .86em; background: var(--code-bg); padding: 1px 5px; border-radius: 6px; overflow-wrap: anywhere; }
+.cmd, .code { position: relative; min-width: 0; }
+.cmd code { display: block; font-size: 13px; padding: 9px 96px 9px 12px; border-radius: 10px; }
+.cmd .copy { position: absolute; top: 50%; right: 6px; transform: translateY(-50%); }
+.code .copy { position: absolute; top: 8px; right: 8px; }
+pre { margin: 0; background: var(--code-bg); border-radius: 12px; padding: 12px 14px; padding-right: 110px; overflow-x: auto; font: 500 12.5px/1.6 var(--font-mono); }
+/* Ready message: the copy button sits in the card head, so it never moves with the text length */
+.msg { border: 1px dashed var(--app-line); background: var(--app-bg); border-radius: 12px; min-width: 0; }
+.msg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 6px 6px 12px; border-bottom: 1px dashed var(--app-line); font: 700 11px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.msg-text { padding: 10px 12px; font-size: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+pre code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; }
+.val { display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 14px; }
+.val .lab { color: var(--muted); }
+button.copy { font: 700 13px/1 var(--font-body); padding: 7px 11px; border-radius: 10px; border: 1px solid var(--brand-line); background: var(--surface); color: var(--brand); cursor: pointer; }
+button.copy:hover { background: var(--brand-bg2); }
+button.link { font: inherit; color: var(--brand); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.route { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.route:first-of-type { padding-top: 4px; border-top: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
+
+/* Tables */
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; font: 700 12px/1.3 var(--font-body); color: var(--muted); padding: 0 12px 6px 0; }
+td { padding: 7px 12px 7px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.facts td:first-child { color: var(--muted); width: 30%; }
+tr:first-child td { border-top: 0; } thead + tbody tr:first-child td { border-top: 1px solid var(--line); }
+
+/* Explain (collapsed detail) */
+details.explain { display: grid; gap: 8px; font-size: 14px; }
+.explain summary { font: 700 12px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--brand); cursor: pointer; list-style: none; display: flex; gap: 6px; align-items: center; padding: 4px 0; }
+.explain summary::-webkit-details-marker { display: none; }
+.explain summary::before { content: "▸"; transition: transform .15s; }
+.explain[open] summary::before { transform: rotate(90deg); }
+.explain > div { display: grid; gap: 8px; padding-top: 6px; }
+
+/* Process strip and two-sided scheme */
+.flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.flow > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px; display: grid; gap: 4px; align-content: start; box-shadow: var(--shadow); }
+.flow b { font-size: 14px; }
+.flow span { font-size: 12.5px; color: var(--muted); }
+.flow .n { font: 700 12px/1 var(--font-mono); color: var(--brand); }
+.flow .app { border-color: var(--app-line); background: var(--app-bg); }
+.flow .app .n { color: var(--app); }
+.arch { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); gap: 8px; align-items: stretch; }
+.side { border-radius: 16px; padding: 12px; display: grid; gap: 8px; align-content: start; border: 1px dashed var(--brand-line); background: var(--brand-bg2); }
+.side.app { border-color: var(--app-line); background: var(--app-bg); }
+.side .h { font: 700 12px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--brand); }
+.side.app .h { color: var(--app); }
+.node { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; font-size: 13px; display: grid; gap: 2px; }
+.wire { display: grid; place-items: center; text-align: center; font-size: 12px; color: var(--muted); gap: 4px; align-content: center; }
+.wire .arrow { font-size: 22px; color: var(--brand); line-height: 1; }
+
+/* Runbook: roles */
+.who { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; }
+.who button { text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 4px; cursor: pointer; box-shadow: var(--shadow); }
+.who button[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-bg2); }
+.who button span { font-size: 13px; color: var(--muted); }
+section[data-role][hidden] { display: none; }
+
+/* Research: verdict tiles, options, questions, work per side, sources */
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; box-shadow: var(--shadow); }
+.sum .k { font: 700 11px/1.2 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sum .v { font: 700 17px/1.25 var(--font-body); }
+.pc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.pc > div { border-radius: 12px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: 14px; }
+.pc .plus { background: var(--ok-soft); } .pc .minus { background: var(--bad-soft); }
+.pc h3 { font-size: 13px; }
+dl.kv { margin: 0; display: grid; grid-template-columns: minmax(0, 9em) minmax(0, 1fr); gap: 6px 14px; font-size: 14px; }
+dl.kv dt { color: var(--muted); font-weight: 700; }
+dl.kv dd { margin: 0; }
+.work { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.work > div { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; display: grid; gap: 6px; align-content: start; font-size: 14px; }
+.work h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--brand); }
+.work ul { font-size: 13.5px; }
+.sources { display: grid; gap: 10px; font-size: 14px; }
+.sources ul { gap: 2px; }
+p.src { font-size: 12.5px; color: var(--muted); }
+.foot { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 12px; }
+
+/* Catalogue: a reference table with filter chips, search and rows that open a detail row */
+.toc { display: flex; gap: 6px 14px; overflow-x: auto; font-size: 13.5px; padding: 2px 0; }
+.toc a { flex: none; }
+.filters { display: grid; gap: 8px; }
+.frow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.frow .lbl { font: 700 12px/1.2 var(--font-body); color: var(--muted); min-width: 7em; }
+button.chip { font: 700 12px/1 var(--font-body); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; }
+button.chip[aria-pressed="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-strong); }
+.filters input[type="search"], .pick select { font: 16px var(--font-body); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); min-width: 0; }
+.filters input[type="search"] { flex: 1 1 200px; }
+.count { font: 500 12px/1 var(--font-mono); color: var(--muted); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); align-items: center; }
+tr[hidden] { display: none; }
+table.catalogue tr.has-more { cursor: pointer; }
+table.catalogue tr.has-more > td:first-child::after { content: " ▸"; color: var(--brand); }
+table.catalogue tr.open > td:first-child::after { content: " ▾"; }
+table.catalogue tr.more > td { background: var(--brand-bg2); padding: 10px 12px; border-top: 0; font-size: 13.5px; }
+.pick { display: flex; flex-wrap: wrap; gap: 10px; }
+.pick label { display: grid; gap: 4px; font: 700 12px/1.2 var(--font-body); color: var(--muted); flex: 1 1 200px; }
+
+/* Phone mockup: neutral frame, content drawn with plain blocks */
+.phones { display: flex; flex-wrap: wrap; gap: 18px; }
+.phone-col { display: grid; gap: 8px; justify-items: center; }
+.phone { width: 220px; height: 440px; border-radius: 30px; border: 8px solid #2A2724; background: var(--surface); overflow: hidden; display: grid; grid-template-rows: 22px 44px 1fr 48px; box-shadow: var(--shadow); font-size: 12px; }
+.phone .sbar { background: var(--surface); }
+.phone .abar { display: flex; align-items: center; padding: 0 12px; font-weight: 700; border-bottom: 1px solid var(--line); }
+.phone .scr { padding: 10px; display: grid; gap: 8px; align-content: start; background: var(--ground); }
+.phone .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.phone .hl { outline: 2px dashed var(--warn-ink); outline-offset: 2px; }
+.phone .nav { border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); place-items: center; color: var(--muted); }
+.phone-cap { font-size: 13px; color: var(--muted); text-align: center; max-width: 220px; }
+
+@media (max-width: 640px) {
+  .cards.two, .cards.three, .pc { grid-template-columns: minmax(0, 1fr); }
+  .arch { grid-template-columns: minmax(0, 1fr); }
+  .wire .arrow { transform: rotate(90deg); }
+  .val { grid-template-columns: minmax(0, 1fr) auto; }
+  .val .lab { grid-column: 1 / -1; }
+  dl.kv { grid-template-columns: minmax(0, 1fr); }
+  dl.kv dd { margin-bottom: 6px; }
+  table.stack thead { display: none; }
+  table.stack tr { display: grid; padding-block: 8px; border-top: 1px solid var(--line); }
+  table.stack td { border: 0; padding: 2px 0; }
+  table.stack tbody tr:first-child { border-top: 0; }
+  table.stack tr.more { border-top: 0; padding-top: 0; }
+  table.stack tr.more > td::before { content: none; }
+  table.stack td::before { content: attr(data-label-en); display: block; font: 700 11px/1.3 var(--font-body); color: var(--muted); }
+  html[lang="uk"] table.stack td::before { content: attr(data-label-uk); }
+}
+@media (max-width: 560px), (pointer: coarse) { button.copy { min-height: 40px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@media print {
+  body { background: #fff; } .tabs, .subtabs, .lang, button.copy { display: none !important; }
+  .panel[hidden], .subpanel[hidden] { display: grid !important; } .step, .box, .sum { box-shadow: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand-row">
+      <span class="logo" aria-hidden="true">AI</span>
+      <div>
+        <p class="eyebrow"><span data-l="en">Guide · version 0.1.0</span><span data-l="uk">Посібник · версія 0.1.0</span></p>
+        <h1>alternate_app_icon</h1>
+      </div>
+      <div class="lang" role="group" aria-label="Language / Мова">
+        <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-set-lang="uk" aria-pressed="false">UK</button>
+      </div>
+    </div>
+    <p class="sub">
+      <span data-l="en">A Flutter plugin that changes the launcher icon of the app on Android and iOS at runtime. On Android the app does not close when the icon changes.</span>
+      <span data-l="uk">Flutter-плагін змінює іконку застосунку на Android і iOS під час роботи. На Android застосунок не закривається, коли іконка змінюється.</span>
+    </p>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-overview" aria-controls="overview" aria-selected="true"><span data-l="en">Overview</span><span data-l="uk">Огляд</span></button>
+      <button role="tab" id="tab-setup" aria-controls="setup" aria-selected="false" tabindex="-1"><span data-l="en">Setup</span><span data-l="uk">Налаштування</span></button>
+      <button role="tab" id="tab-api" aria-controls="api" aria-selected="false" tabindex="-1">API</button>
+      <button role="tab" id="tab-how" aria-controls="how" aria-selected="false" tabindex="-1"><span data-l="en">How it works</span><span data-l="uk">Як це працює</span></button>
+      <button role="tab" id="tab-faq" aria-controls="faq" aria-selected="false" tabindex="-1"><span data-l="en">Limits and problems</span><span data-l="uk">Обмеження і проблеми</span></button>
+    </div>
+  </header>
+
+  <!-- ============ OVERVIEW ============ -->
+  <div class="panel" id="overview" role="tabpanel" aria-labelledby="tab-overview">
+    <section>
+      <div class="stage-head"><h2><span data-l="en">The idea in one minute</span><span data-l="uk">Ідея за одну хвилину</span></h2></div>
+      <div class="box"><ul>
+        <li><span data-l="en">The app carries several icons. One line of Dart selects an icon:</span><span data-l="uk">Застосунок містить кілька іконок. Один рядок Dart вибирає іконку:</span> <code>AlternateAppIcon.setIcon('newYear')</code>.</li>
+        <li><span data-l="en">One icon name works on Android and on iOS. The name</span><span data-l="uk">Одна назва іконки працює на Android і на iOS. Назва</span> <code>null</code> <span data-l="en">is the primary icon.</span><span data-l="uk">— це основна іконка.</span></li>
+        <li><span data-l="en">On Android the app stays open: on the screen, in the background, behind the photo picker and behind the camera.</span><span data-l="uk">На Android застосунок лишається відкритим: на екрані, у фоні, за вибором фото і за камерою.</span></li>
+        <li><span data-l="en">App Links, notifications and the home-screen shortcut keep working after a change and after an app update.</span><span data-l="uk">App Links, сповіщення і ярлик на домашньому екрані працюють після зміни іконки і після оновлення застосунку.</span></li>
+        <li><span data-l="en">A generator cuts the images and writes the manifest, the asset catalog, the xcconfig line and the Dart constants.</span><span data-l="uk">Генератор нарізає картинки і записує маніфест, каталог ресурсів, рядок xcconfig і константи Dart.</span></li>
+      </ul></div>
+    </section>
+    <section>
+      <div class="stage-head"><h2><span data-l="en">Path of a tap on the Android icon</span><span data-l="uk">Шлях натискання на іконку Android</span></h2></div>
+      <div class="flow">
+        <div><span class="n">1</span><b><span data-l="en">Icon</span><span data-l="uk">Іконка</span></b><span><span data-l="en">an enabled alias</span><span data-l="uk">увімкнений alias</span></span></div>
+        <div><span class="n">2</span><b><span data-l="en">Launcher activity</span><span data-l="uk">Проміжна activity</span></b><span><span data-l="en">invisible, of the package</span><span data-l="uk">невидима, з пакета</span></span></div>
+        <div class="app"><span class="n">3</span><b><span data-l="en">App activity</span><span data-l="uk">Activity застосунку</span></b><span><code>MAIN</code> + <code>INFO</code></span></div>
+        <div class="app"><span class="n">4</span><b><span data-l="en">One task</span><span data-l="uk">Одна задача</span></b><span><span data-l="en">brought to the front</span><span data-l="uk">виходить на передній план</span></span></div>
+      </div>
+      <p><span data-l="en">The details are on the tab</span><span data-l="uk">Подробиці — на вкладці</span> <button class="link" type="button" data-go="how"><span data-l="en">How it works</span><span data-l="uk">Як це працює</span></button>.</p>
+    </section>
+    <section>
+      <div class="stage-head"><h2><span data-l="en">Words</span><span data-l="uk">Слова</span></h2></div>
+      <div class="box"><table class="facts"><tbody>
+        <tr><td>activity-alias</td><td><span data-l="en">A second manifest entry that points to an activity. It has its own name, icon and enabled state.</span><span data-l="uk">Другий запис маніфесту, який вказує на activity. Він має власну назву, іконку і стан «увімкнено».</span></td></tr>
+        <tr><td><span data-l="en">Primary alias</span><span data-l="uk">Основний alias</span></td><td><span data-l="en">The alias of the primary icon. It carries the former name of the launcher activity, for example</span><span data-l="uk">Alias основної іконки. Він має колишню назву запускної activity, наприклад</span> <code>.MainActivity</code>.</td></tr>
+        <tr><td><span data-l="en">Alternate alias</span><span data-l="uk">Альтернативний alias</span></td><td><span data-l="en">The alias of one alternate icon, for example</span><span data-l="uk">Alias однієї альтернативної іконки, наприклад</span> <code>.AlternateAppIconNewYear</code>.</td></tr>
+        <tr><td><span data-l="en">Launcher activity</span><span data-l="uk">Проміжна activity</span></td><td><code>AlternateAppIconLauncherActivity</code>. <span data-l="en">Every alias points to it. It opens the app activity and closes at once.</span><span data-l="uk">Кожен alias вказує на неї. Вона відкриває activity застосунку і одразу закривається.</span></td></tr>
+        <tr><td><span data-l="en">App activity</span><span data-l="uk">Activity застосунку</span></td><td><span data-l="en">The real Flutter activity of the app, renamed once, for example</span><span data-l="uk">Справжня Flutter-activity застосунку, один раз перейменована, наприклад</span> <code>AppActivity</code>.</td></tr>
+      </tbody></table></div>
+    </section>
+  </div>
+
+  <!-- ============ SETUP ============ -->
+  <div class="panel" id="setup" role="tabpanel" aria-labelledby="tab-setup" hidden>
+    <div class="subtabs" role="tablist">
+      <button role="tab" id="tab-setup-gen" aria-controls="setup-gen" aria-selected="true"><span data-l="en">With the generator</span><span data-l="uk">З генератором</span></button>
+      <button role="tab" id="tab-setup-manual" aria-controls="setup-manual" aria-selected="false" tabindex="-1"><span data-l="en">By hand</span><span data-l="uk">Вручну</span></button>
+    </div>
+    <div class="subpanel" id="setup-gen" role="tabpanel" aria-labelledby="tab-setup-gen">
+      <section>
+        <ol class="steps">
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Add the dependency</span><span data-l="uk">Додайте залежність</span></p>
+            <div class="code"><pre><code>dependencies:
+  alternate_app_icon:
+    git:
+      url: https://github.com/valeriinov/alternate_app_icon
+      ref: 0.1.0</code></pre><button class="copy" type="button">Copy</button></div>
+            <p><span data-l="en">Flutter 3.50.2 or later runs the app with icon aliases through</span><span data-l="uk">Flutter 3.50.2 або новіший запускає застосунок з alias через</span> <code>flutter run</code>. <span data-l="en">Flutter 3.47.5 builds the APK only.</span><span data-l="uk">Flutter 3.47.5 лише збирає APK.</span></p></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Rename the launcher activity once</span><span data-l="uk">Один раз перейменуйте запускну activity</span></p>
+            <p><span data-l="en">The primary alias takes the old name, so the home-screen shortcut survives the update. The class needs a new name. The generator prints the command when it cannot find the class:</span><span data-l="uk">Основний alias бере стару назву, тому ярлик на домашньому екрані переживає оновлення. Класу потрібна нова назва. Генератор друкує команду, коли не знаходить клас:</span></p>
+            <div class="cmd"><code>git mv android/app/src/main/kotlin/com/example/app/MainActivity.kt android/app/src/main/kotlin/com/example/app/AppActivity.kt</code><button class="copy" type="button">Copy</button></div>
+            <p><span data-l="en">Rename the class inside the file too.</span><span data-l="uk">Перейменуйте клас і всередині файлу.</span></p></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Add the section to pubspec.yaml</span><span data-l="uk">Додайте секцію в pubspec.yaml</span></p>
+            <div class="code"><pre><code>alternate_app_icon:
+  dart_output: lib/app_icons.g.dart
+  android:
+    activity: AppActivity
+    primary_alias: MainActivity
+  icons:
+    newYear:
+      ios: assets/new_year_ios.png
+      android:
+        foreground: assets/new_year_foreground.png
+        background: '#C62828'
+        inset: 18</code></pre><button class="copy" type="button">Copy</button></div></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Run the generator from the app folder</span><span data-l="uk">Запустіть генератор із папки застосунку</span></p>
+            <div class="cmd"><code>dart run alternate_app_icon:generate</code><button class="copy" type="button">Copy</button></div>
+            <p><span data-l="en">For another folder, add</span><span data-l="uk">Для іншої папки додайте</span> <code>--project path/to/app</code>. <span data-l="en">A second run without changes changes no file.</span><span data-l="uk">Повторний запуск без змін не змінює жодного файлу.</span></p></div></li>
+        </ol>
+      </section>
+      <section>
+        <div class="stage-head"><h2><span data-l="en">Keys of the section</span><span data-l="uk">Ключі секції</span></h2></div>
+        <div class="box"><table class="stack"><thead><tr><th><span data-l="en">Key</span><span data-l="uk">Ключ</span></th><th><span data-l="en">Meaning</span><span data-l="uk">Значення</span></th></tr></thead><tbody>
+          <tr><td><code>dart_output</code></td><td><span data-l="en">Optional. Path of the generated</span><span data-l="uk">Необов'язковий. Шлях до згенерованих констант</span> <code>AppIcons</code>.</td></tr>
+          <tr><td><code>android.activity</code></td><td><span data-l="en">New class name of the launcher activity, for example</span><span data-l="uk">Нова назва класу запускної activity, наприклад</span> <code>AppActivity</code>.</td></tr>
+          <tr><td><code>android.primary_alias</code></td><td><span data-l="en">Former name of the launcher activity. The primary alias takes this name. It must differ from</span><span data-l="uk">Колишня назва запускної activity. Основний alias бере цю назву. Вона має відрізнятися від</span> <code>android.activity</code>.</td></tr>
+          <tr><td><code>icons.&lt;name&gt;</code></td><td><span data-l="en">Icon name in lowerCamelCase. Both platforms use the same name. The generator rejects</span><span data-l="uk">Назва іконки в lowerCamelCase. Обидві платформи використовують ту саму назву. Генератор відхиляє</span> <code>round</code>, <code>foreground</code>, <code>background</code>, <code>hashCode</code>, <code>toString</code>, <code>runtimeType</code>, <code>noSuchMethod</code> <span data-l="en">and Dart keywords.</span><span data-l="uk">і ключові слова Dart.</span></td></tr>
+          <tr><td><code>icons.&lt;name&gt;.ios</code></td><td><span data-l="en">PNG 1024 × 1024 of the iOS icon. The legacy Android icon (before API 26) is cut from this PNG too.</span><span data-l="uk">PNG 1024 × 1024 іконки iOS. Стару іконку Android (до API 26) теж ріжуть із цього PNG.</span></td></tr>
+          <tr><td><code>icons.&lt;name&gt;.android.foreground</code></td><td><span data-l="en">PNG 1024 × 1024 of the adaptive foreground layer.</span><span data-l="uk">PNG 1024 × 1024 переднього шару адаптивної іконки.</span></td></tr>
+          <tr><td><code>icons.&lt;name&gt;.android.background</code></td><td><span data-l="en">Colour</span><span data-l="uk">Колір</span> <code>#RRGGBB</code> <span data-l="en">or PNG 1024 × 1024.</span><span data-l="uk">або PNG 1024 × 1024.</span></td></tr>
+          <tr><td><code>icons.&lt;name&gt;.android.background_pad_color</code></td><td><code>#RRGGBB</code>. <span data-l="en">Required for a PNG background. It fills the area around the scaled PNG.</span><span data-l="uk">Обов'язковий для фону-PNG. Він заповнює поле навколо зменшеного PNG.</span></td></tr>
+          <tr><td><code>icons.&lt;name&gt;.android.inset</code></td><td><span data-l="en">Inset in dp, from 0 to 54. Default 18. Both layers take</span><span data-l="uk">Відступ у dp, від 0 до 54. Типово 18. Обидва шари займають</span> <code>108 − 2 × inset</code> <span data-l="en">dp of the 108 dp canvas, so 1024 px of the design equals 72 dp.</span><span data-l="uk">dp полотна 108 dp, тож 1024 px макета дорівнюють 72 dp.</span></td></tr>
+        </tbody></table></div>
+      </section>
+      <section>
+        <div class="stage-head"><h2><span data-l="en">What the generator writes</span><span data-l="uk">Що записує генератор</span></h2></div>
+        <div class="box"><ul>
+          <li><code>mipmap-*/ic_launcher_&lt;snake_case_name&gt;*.png</code> <span data-l="en">and</span><span data-l="uk">і</span> <code>mipmap-anydpi-v26/ic_launcher_&lt;snake_case_name&gt;.xml</code>.</li>
+          <li><span data-l="en">The block between</span><span data-l="uk">Блок між</span> <code>&lt;!-- alternate_app_icon:start --&gt;</code> <span data-l="en">and</span><span data-l="uk">і</span> <code>&lt;!-- alternate_app_icon:end --&gt;</code> <span data-l="en">in</span><span data-l="uk">у</span> <code>AndroidManifest.xml</code>. <span data-l="en">It moves</span><span data-l="uk">Він переносить</span> <code>LAUNCHER</code> <span data-l="en">from the activity to the primary alias and gives the activity</span><span data-l="uk">з activity на основний alias і дає activity</span> <code>MAIN</code> + <code>INFO</code>.</li>
+          <li><code>ios/Runner/Assets.xcassets/&lt;name&gt;.appiconset</code>.</li>
+          <li><span data-l="en">The line</span><span data-l="uk">Рядок</span> <code>ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES</code> <span data-l="en">in every</span><span data-l="uk">у кожному</span> <code>ios/Flutter/*.xcconfig</code> <span data-l="en">that Runner uses, flavors included.</span><span data-l="uk">, який використовує Runner, разом із flavor.</span></li>
+          <li><span data-l="en">The constants</span><span data-l="uk">Константи</span> <code>AppIcons</code>.</li>
+        </ul>
+        <p class="callout warn"><b><span data-l="en">Note.</span><span data-l="uk">Увага.</span></b> <span data-l="en">The generator never touches the primary icon. It fails when an icon leaves the config, because the alias of that icon must stay in the manifest.</span><span data-l="uk">Генератор ніколи не чіпає основну іконку. Він зупиняється, коли іконка зникає з конфігу, бо alias цієї іконки має лишитися в маніфесті.</span></p></div>
+      </section>
+    </div>
+    <div class="subpanel" id="setup-manual" role="tabpanel" aria-labelledby="tab-setup-manual" hidden>
+      <section>
+        <div class="stage-head"><h2>Android</h2></div>
+        <div class="box">
+          <p><span data-l="en">Give the app activity</span><span data-l="uk">Дайте activity застосунку</span> <code>MAIN</code> + <code>INFO</code> <span data-l="en">instead of</span><span data-l="uk">замість</span> <code>LAUNCHER</code>. <span data-l="en">Add the block after it. The activity of the package must stand before every alias.</span><span data-l="uk">Додайте блок після неї. Activity пакета має стояти перед кожним alias.</span></p>
+          <div class="code"><pre><code>&lt;activity android:name=".AppActivity" android:exported="true" ...&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.INFO" /&gt;
+    &lt;/intent-filter&gt;
+&lt;/activity&gt;
+&lt;!-- alternate_app_icon:start --&gt;
+&lt;activity
+    android:name="io.github.valeriinov.alternate_app_icon.AlternateAppIconLauncherActivity"
+    android:exported="true"
+    android:excludeFromRecents="true"
+    android:noHistory="true"
+    android:taskAffinity="${applicationId}.alternate_app_icon"
+    android:theme="@android:style/Theme.Translucent.NoTitleBar" /&gt;
+&lt;activity-alias
+    android:name=".MainActivity"
+    android:enabled="true"
+    android:exported="true"
+    android:icon="@mipmap/ic_launcher"
+    android:targetActivity="io.github.valeriinov.alternate_app_icon.AlternateAppIconLauncherActivity"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data android:name="alternate_app_icon.primary" android:value="true" /&gt;
+&lt;/activity-alias&gt;
+&lt;activity-alias
+    android:name=".AlternateAppIconNewYear"
+    android:enabled="false"
+    android:exported="true"
+    android:icon="@mipmap/ic_launcher_new_year"
+    android:targetActivity="io.github.valeriinov.alternate_app_icon.AlternateAppIconLauncherActivity"&gt;
+    &lt;intent-filter&gt;
+        &lt;action android:name="android.intent.action.MAIN" /&gt;
+        &lt;category android:name="android.intent.category.LAUNCHER" /&gt;
+    &lt;/intent-filter&gt;
+    &lt;meta-data android:name="alternate_app_icon.icon" android:value="newYear" /&gt;
+&lt;/activity-alias&gt;
+&lt;!-- alternate_app_icon:end --&gt;</code></pre><button class="copy" type="button">Copy</button></div>
+          <p><span data-l="en">The primary alias carries</span><span data-l="uk">Основний alias має</span> <code>alternate_app_icon.primary</code>. <span data-l="en">Each alternate alias carries</span><span data-l="uk">Кожен альтернативний alias має</span> <code>alternate_app_icon.icon</code> <span data-l="en">with the icon name.</span><span data-l="uk">з назвою іконки.</span></p>
+        </div>
+      </section>
+      <section>
+        <div class="stage-head"><h2>iOS</h2></div>
+        <ol class="steps">
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Add the icon set</span><span data-l="uk">Додайте набір іконки</span></p><p><code>ios/Runner/Assets.xcassets/newYear.appiconset</code> <span data-l="en">holds one image 1024 × 1024 with</span><span data-l="uk">містить одну картинку 1024 × 1024 з</span> <code>"idiom": "universal"</code>, <code>"platform": "ios"</code>, <code>"size": "1024x1024"</code>.</p></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Name the set in every xcconfig of Runner</span><span data-l="uk">Назвіть набір у кожному xcconfig Runner</span></p>
+            <div class="cmd"><code>ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = newYear</code><button class="copy" type="button">Copy</button></div>
+            <p><span data-l="en">Xcode then writes</span><span data-l="uk">Тоді Xcode записує</span> <code>CFBundleAlternateIcons</code> <span data-l="en">for iPhone and iPad into the built Info.plist.</span><span data-l="uk">для iPhone і iPad у зібраний Info.plist.</span></p></div></li>
+        </ol>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ API ============ -->
+  <div class="panel" id="api" role="tabpanel" aria-labelledby="tab-api" hidden>
+    <section>
+      <div class="box">
+        <div class="code"><pre><code>final bool supported = await AlternateAppIcon.isSupported();
+final String? current = await AlternateAppIcon.currentIcon(); // null: primary
+final List&lt;String&gt; names = await AlternateAppIcon.availableIcons();
+await AlternateAppIcon.setIcon(AppIcons.newYear);
+await AlternateAppIcon.setIcon(null); // back to the primary icon</code></pre><button class="copy" type="button">Copy</button></div>
+        <table class="stack"><thead><tr><th><span data-l="en">Method</span><span data-l="uk">Метод</span></th><th><span data-l="en">Result</span><span data-l="uk">Результат</span></th></tr></thead><tbody>
+          <tr><td><code>isSupported()</code></td><td><span data-l="en">Android: the manifest has the primary alias. iOS: the system supports alternate icons. A platform without the plugin returns</span><span data-l="uk">Android: у маніфесті є основний alias. iOS: система підтримує альтернативні іконки. Платформа без плагіна повертає</span> <code>false</code>.</td></tr>
+          <tr><td><code>currentIcon()</code></td><td><span data-l="en">The name of the current icon, or</span><span data-l="uk">Назва поточної іконки або</span> <code>null</code> <span data-l="en">for the primary icon.</span><span data-l="uk">для основної.</span></td></tr>
+          <tr><td><code>availableIcons()</code></td><td><span data-l="en">The alternate icon names in alphabetical order, without the primary icon.</span><span data-l="uk">Назви альтернативних іконок за абеткою, без основної.</span></td></tr>
+          <tr><td><code>setIcon(String?)</code></td><td><span data-l="en">Changes the icon.</span><span data-l="uk">Змінює іконку.</span> <code>null</code> <span data-l="en">selects the primary icon.</span><span data-l="uk">вибирає основну.</span></td></tr>
+        </tbody></table>
+      </div>
+    </section>
+    <section>
+      <div class="stage-head"><h2><span data-l="en">Errors</span><span data-l="uk">Помилки</span></h2></div>
+      <div class="box"><p><span data-l="en">Every method throws</span><span data-l="uk">Кожен метод кидає</span> <code>AlternateAppIconException</code> <span data-l="en">with a</span><span data-l="uk">з причиною</span> <code>failure</code>:</p>
+        <table class="facts"><tbody>
+          <tr><td><code>unsupported</code></td><td><span data-l="en">The device or the app setup cannot change the icon, or the platform has no plugin.</span><span data-l="uk">Пристрій або налаштування застосунку не дають змінити іконку, або на платформі немає плагіна.</span></td></tr>
+          <tr><td><code>unknownIcon</code></td><td><span data-l="en">The name is not an alternate icon of the app.</span><span data-l="uk">Назва не є альтернативною іконкою застосунку.</span></td></tr>
+          <tr><td><code>platform</code></td><td><span data-l="en">The platform failed to read or change the icon.</span><span data-l="uk">Платформа не змогла прочитати або змінити іконку.</span></td></tr>
+        </tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ HOW IT WORKS ============ -->
+  <div class="panel" id="how" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <div class="subtabs" role="tablist">
+      <button role="tab" id="tab-how-android" aria-controls="how-android" aria-selected="true">Android</button>
+      <button role="tab" id="tab-how-ios" aria-controls="how-ios" aria-selected="false" tabindex="-1">iOS</button>
+    </div>
+    <div class="subpanel" id="how-android" role="tabpanel" aria-labelledby="tab-how-android">
+      <section>
+        <div class="stage-head"><h2><span data-l="en">Why the app is never closed</span><span data-l="uk">Чому застосунок не закривається</span></h2></div>
+        <div class="box">
+          <p><span data-l="en">Android removes every task that a disabled alias started. A plain alias scheme closes the app when its own alias goes off.</span><span data-l="uk">Android видаляє кожну задачу, яку запустив вимкнений alias. Проста схема з alias закриває застосунок, коли вимикається його alias.</span></p>
+          <div class="arch">
+            <div class="side"><p class="h"><span data-l="en">Aliases</span><span data-l="uk">Alias</span></p><div class="node"><b>.MainActivity</b><span class="small"><span data-l="en">primary</span><span data-l="uk">основний</span></span></div><div class="node"><b>.AlternateAppIconNewYear</b><span class="small">newYear</span></div></div>
+            <div class="wire"><span class="arrow">→</span><span><span data-l="uk">запуск, окрема задача</span><span data-l="en">launch, own task</span></span></div>
+            <div class="side app"><p class="h"><span data-l="en">App task</span><span data-l="uk">Задача застосунку</span></p><div class="node"><b>AppActivity</b><span class="small">MAIN + INFO</span></div></div>
+          </div>
+          <ul>
+            <li><span data-l="en">Every alias points to the invisible launcher activity. It has its own task affinity, so no task of the app starts from an alias.</span><span data-l="uk">Кожен alias вказує на невидиму проміжну activity. Вона має власну task affinity, тож жодна задача застосунку не стартує з alias.</span></li>
+            <li><span data-l="en">The launcher activity finds the app activity through</span><span data-l="uk">Проміжна activity знаходить activity застосунку через</span> <code>getLaunchIntentForPackage</code>. <span data-l="en">Android returns the</span><span data-l="uk">Android повертає activity з</span> <code>INFO</code> <span data-l="en">activity first.</span><span data-l="uk">першою.</span></li>
+            <li><span data-l="en">A live task of the app comes to the front. A task with no activities (after a force stop) is removed, and the app starts again with the extras of the launch.</span><span data-l="uk">Жива задача застосунку виходить на передній план. Задачу без activity (після примусової зупинки) видаляє, і застосунок стартує знову з extras запуску.</span></li>
+            <li><span data-l="en">Notifications and App Links open the app activity directly, so a change of the icon never breaks them.</span><span data-l="uk">Сповіщення і App Links відкривають activity застосунку напряму, тож зміна іконки їх не ламає.</span></li>
+          </ul>
+        </div>
+      </section>
+      <section>
+        <div class="stage-head"><h2><span data-l="en">The switch</span><span data-l="uk">Перемикання</span></h2></div>
+        <ol class="steps">
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Enable the target alias first</span><span data-l="uk">Спершу вмикається потрібний alias</span></p><p><span data-l="en">The app never has zero launcher icons.</span><span data-l="uk">Застосунок ніколи не лишається без іконки.</span></p></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Disable the primary alias, reset the other alternates</span><span data-l="uk">Вимикається основний alias, інші альтернативні скидаються</span></p><p><span data-l="en">Other alternates go to</span><span data-l="uk">Інші альтернативні переходять у</span> <code>DEFAULT</code>. <span data-l="en">Every change uses</span><span data-l="uk">Кожна зміна йде з</span> <code>DONT_KILL_APP</code>. <span data-l="en">On API 33+ the plugin sends all states in one call.</span><span data-l="uk">На API 33+ плагін надсилає всі стани одним викликом.</span></p></div></li>
+          <li class="step"><div class="body"><p class="t"><span data-l="en">Self-heal once per process</span><span data-l="uk">Самовідновлення раз на процес</span></p><p><span data-l="en">When an engine attaches, the plugin checks that exactly one alias is enabled. With zero or two, it enables the primary alias. A valid choice of the user stays.</span><span data-l="uk">Коли під'єднується рушій, плагін перевіряє, що ввімкнено рівно один alias. Якщо нуль або два — вмикає основний. Коректний вибір користувача лишається.</span></p></div></li>
+        </ol>
+        <p class="src"><span data-l="en">Code:</span><span data-l="uk">Код:</span> <a href="https://github.com/valeriinov/alternate_app_icon/blob/0.1.0/android/src/main/kotlin/io/github/valeriinov/alternate_app_icon/AlternateAppIconPlugin.kt" target="_blank" rel="noopener">AlternateAppIconPlugin.kt</a> · <a href="https://github.com/valeriinov/alternate_app_icon/blob/0.1.0/android/src/main/kotlin/io/github/valeriinov/alternate_app_icon/IconSwitchPlan.kt" target="_blank" rel="noopener">IconSwitchPlan.kt</a> · <a href="https://github.com/valeriinov/alternate_app_icon/blob/main/android/src/main/kotlin/io/github/valeriinov/alternate_app_icon/AlternateAppIconLauncherActivity.kt" target="_blank" rel="noopener">AlternateAppIconLauncherActivity.kt</a></p>
+      </section>
+    </div>
+    <div class="subpanel" id="how-ios" role="tabpanel" aria-labelledby="tab-how-ios" hidden>
+      <section>
+        <div class="box"><ul>
+          <li><span data-l="en">The icons are sets in the asset catalog. Xcode lists them in Info.plist from the xcconfig line. iPad needs no extra setup.</span><span data-l="uk">Іконки — набори в каталозі ресурсів. Xcode вносить їх в Info.plist за рядком xcconfig. iPad не потребує окремого налаштування.</span></li>
+          <li><span data-l="en">The plugin calls only the public</span><span data-l="uk">Плагін викликає лише публічний</span> <code>setAlternateIconName</code>. <span data-l="en">It uses no private API.</span><span data-l="uk">Він не використовує закритий API.</span></li>
+          <li><span data-l="en">The plugin changes the icon only in the active state. A call outside it waits for the app to become active.</span><span data-l="uk">Плагін змінює іконку лише в активному стані. Виклик поза ним чекає, поки застосунок стане активним.</span></li>
+          <li><span data-l="en">While one request waits or runs, a new request joins the queue. The last request wins. Each earlier request completes without a change.</span><span data-l="uk">Поки один запит чекає або виконується, новий стає в чергу. Виграє останній. Кожен попередній завершується без зміни.</span></li>
+          <li><span data-l="en">A request for the current icon completes at once without a system call. Each call gets exactly one answer, on the main thread.</span><span data-l="uk">Запит поточної іконки завершується одразу, без системного виклику. Кожен виклик отримує рівно одну відповідь, на головному потоці.</span></li>
+          <li><span data-l="en">The plugin supports Swift Package Manager and CocoaPods, iOS 15 or later.</span><span data-l="uk">Плагін підтримує Swift Package Manager і CocoaPods, iOS 15 або новіша.</span></li>
+        </ul></div>
+        <p class="src"><span data-l="en">Code:</span><span data-l="uk">Код:</span> <a href="https://github.com/valeriinov/alternate_app_icon/blob/main/ios/alternate_app_icon/Sources/alternate_app_icon/AlternateAppIconPlugin.swift" target="_blank" rel="noopener">AlternateAppIconPlugin.swift</a> · <a href="https://github.com/valeriinov/alternate_app_icon/blob/main/ios/alternate_app_icon/Sources/alternate_app_icon/IconRequestDecision.swift" target="_blank" rel="noopener">IconRequestDecision.swift</a></p>
+      </section>
+    </div>
+  </div>
+
+  <!-- ============ LIMITS AND PROBLEMS ============ -->
+  <div class="panel" id="faq" role="tabpanel" aria-labelledby="tab-faq" hidden>
+    <section>
+      <div class="stage-head"><h2><span data-l="en">Limits</span><span data-l="uk">Обмеження</span></h2></div>
+      <div class="box"><ul>
+        <li><span data-l="en">Some launchers draw the application icon, not the alias icon, in the notification card.</span><span data-l="uk">Деякі лаунчери малюють у картці сповіщення іконку застосунку, а не іконку alias.</span></li>
+        <li><span data-l="en">Never remove an alias from the manifest while users can have the primary alias disabled. The app would have no icon.</span><span data-l="uk">Ніколи не видаляйте alias із маніфесту, поки в користувачів може бути вимкнений основний alias. Застосунок лишиться без іконки.</span></li>
+        <li><span data-l="en">iOS shows a system alert after a change.</span><span data-l="uk">iOS показує системне повідомлення після зміни.</span> <code>setIcon</code> <span data-l="en">completes after the user taps OK.</span><span data-l="uk">завершується, коли користувач натисне OK.</span></li>
+        <li><span data-l="en">A launch through an icon brings a running app to the front. The app keeps its state, and the extras of that launch do not reach the app.</span><span data-l="uk">Запуск через іконку виводить запущений застосунок на передній план. Застосунок зберігає стан, а extras цього запуску до нього не доходять.</span></li>
+      </ul></div>
+    </section>
+    <section>
+      <div class="stage-head"><h2><span data-l="en">Problems</span><span data-l="uk">Проблеми</span></h2></div>
+      <div class="box"><table class="facts"><tbody>
+        <tr><td><code>flutter run</code> <span data-l="en">does not find the launch activity</span><span data-l="uk">не знаходить запускну activity</span></td><td><span data-l="en">Use Flutter 3.50.2 or later. Older versions look for a launcher</span><span data-l="uk">Використайте Flutter 3.50.2 або новіший. Старіші шукають запускну</span> <code>activity</code> <span data-l="en">and skip</span><span data-l="uk">і пропускають</span> <code>activity-alias</code>.</td></tr>
+        <tr><td><span data-l="en">The generator stops with</span><span data-l="uk">Генератор зупиняється з</span> <code>git mv</code></td><td><span data-l="en">The class of</span><span data-l="uk">Клас з</span> <code>android.activity</code> <span data-l="en">is missing. Run the printed command and rename the class inside the file.</span><span data-l="uk">не знайдено. Виконайте надруковану команду і перейменуйте клас у файлі.</span></td></tr>
+        <tr><td><span data-l="en">The generator says an icon left the config</span><span data-l="uk">Генератор каже, що іконка зникла з конфігу</span></td><td><span data-l="en">Put the icon back into the config. Its alias must stay in the manifest while users can have it enabled.</span><span data-l="uk">Поверніть іконку в конфіг. Її alias має лишатися в маніфесті, поки в користувачів він може бути ввімкнений.</span></td></tr>
+        <tr><td><span data-l="en">iOS lists no alternate icons</span><span data-l="uk">iOS не бачить альтернативних іконок</span></td><td><span data-l="en">The Xcode project may set</span><span data-l="uk">Проєкт Xcode може сам задавати</span> <code>ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES</code> <span data-l="en">itself and hide the xcconfig line. The generator warns about it. Remove the setting from the Runner build settings.</span><span data-l="uk">і перекривати рядок xcconfig. Генератор про це попереджає. Приберіть налаштування з build settings Runner.</span></td></tr>
+        <tr><td><span data-l="en">A test left an alternate icon on</span><span data-l="uk">Тест залишив альтернативну іконку</span></td><td><span data-l="en">The adb shell cannot change component states. Call</span><span data-l="uk">Оболонка adb не може змінити стан компонента. Викличте</span> <code>AlternateAppIcon.setIcon(null)</code> <span data-l="en">or uninstall the app:</span><span data-l="uk">або видаліть застосунок:</span> <code>adb uninstall &lt;application id&gt;</code>.</td></tr>
+        <tr><td><span data-l="en">An iOS integration test hangs</span><span data-l="uk">Інтеграційний тест на iOS зависає</span></td><td><span data-l="en">The system alert waits for OK. Tap OK in the simulator while the test runs.</span><span data-l="uk">Системне повідомлення чекає на OK. Натисніть OK у симуляторі під час тесту.</span></td></tr>
+      </tbody></table></div>
+      <p class="src"><span data-l="en">Sources:</span><span data-l="uk">Джерела:</span> <a href="https://github.com/valeriinov/alternate_app_icon/blob/main/README.md" target="_blank" rel="noopener">README</a> · <a href="https://developer.android.com/guide/topics/manifest/activity-alias-element" target="_blank" rel="noopener">&lt;activity-alias&gt;</a> · <a href="https://developer.apple.com/documentation/uikit/uiapplication/setalternateiconname(_:completionhandler:)" target="_blank" rel="noopener">setAlternateIconName</a></p>
+    </section>
+  </div>
+</div>
+<script data-team-doc>{
+  const root = document.documentElement;
+  const storeKey = 'team-doc:' + location.pathname + ':';
+  const save = (k, v) => { try { localStorage.setItem(storeKey + k, v); } catch (e) {} };
+  const load = k => { try { return localStorage.getItem(storeKey + k); } catch (e) { return null; } };
+  const labels = {
+    en: { copy: 'Copy', copied: 'Copied', selected: 'Selected: press ⌘C' },
+    uk: { copy: 'Копіювати', copied: 'Скопійовано', selected: 'Виділено: натисніть ⌘C' },
+  };
+  const lang = () => (labels[root.lang] ? root.lang : 'en');
+
+  // Language switch: present only in bilingual documents.
+  const langButtons = [...document.querySelectorAll('[data-set-lang]')];
+  const setLang = value => {
+    root.lang = value;
+    langButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.setLang === value)));
+    document.querySelectorAll('button.copy').forEach(b => { b.textContent = labels[lang()].copy; });
+    save('lang', value);
+  };
+  langButtons.forEach(b => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  if (langButtons.length) { setLang(load('lang') || root.lang); }
+
+  // Tabs: every [role=tablist] works on its own; the top .tabs list also writes the hash.
+  const lists = [...document.querySelectorAll('[role="tablist"]')];
+  const topList = document.querySelector('.tabs[role="tablist"]');
+  const tabsOf = list => [...list.querySelectorAll('[role="tab"]')];
+  const select = (tab, writeHash = true) => {
+    const list = tab.closest('[role="tablist"]');
+    tabsOf(list).forEach(other => {
+      const on = other === tab;
+      other.setAttribute('aria-selected', String(on));
+      other.tabIndex = on ? 0 : -1;
+      document.getElementById(other.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (writeHash && list === topList) { try { history.replaceState(null, '', '#' + tab.getAttribute('aria-controls')); } catch (e) {} }
+  };
+  lists.forEach(list => tabsOf(list).forEach((tab, i, all) => {
+    tab.addEventListener('click', () => select(tab));
+    tab.addEventListener('keydown', e => {
+      const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!step) { return; }
+      const next = all[(i + step + all.length) % all.length];
+      select(next); next.focus();
+    });
+  }));
+  const tabFor = id => document.querySelector('[role="tab"][aria-controls="' + CSS.escape(id) + '"]');
+  const reveal = el => {
+    for (let p = el.closest('[role="tabpanel"]'); p; p = p.parentElement && p.parentElement.closest('[role="tabpanel"]')) {
+      const t = tabFor(p.id); if (t) { select(t, false); }
+    }
+  };
+  const openHash = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const el = id && document.getElementById(id);
+    if (!el) { return; }
+    const t = tabFor(id);
+    if (t) { reveal(t); select(t, false); } else { reveal(el); el.scrollIntoView(); }
+  };
+  window.addEventListener('hashchange', openHash);
+  openHash();
+  document.querySelectorAll('[data-go]').forEach(link => link.addEventListener('click', () => {
+    const el = document.getElementById(link.dataset.go);
+    if (!el) { return; }
+    reveal(el);
+    const t = tabFor(el.id); if (t) { select(t); }
+    el.scrollIntoView({ behavior: 'smooth' });
+  }));
+
+  // Copy: the value is the button's data-copy-from target, or the code/pre next to it.
+  document.querySelectorAll('button.copy').forEach(btn => {
+    btn.textContent = labels[lang()].copy;
+    btn.addEventListener('click', async () => {
+      const from = btn.dataset.copyFrom && document.getElementById(btn.dataset.copyFrom);
+      const src = from || btn.parentElement.querySelector('pre, code');
+      if (!src) { return; }
+      const flash = text => { btn.textContent = text; setTimeout(() => { btn.textContent = labels[lang()].copy; }, 1600); };
+      try { await navigator.clipboard.writeText(src.innerText.trim()); flash(labels[lang()].copied); }
+      catch (e) { const r = document.createRange(); r.selectNodeContents(src); const s = getSelection(); s.removeAllRanges(); s.addRange(r); flash(labels[lang()].selected); }
+    });
+  });
+
+  // Runbook roles: a pressed role card shows only the sections of that role; no pressed card shows all.
+  const roleButtons = [...document.querySelectorAll('.who [data-role]')];
+  const setRole = role => {
+    roleButtons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.role === role)));
+    document.querySelectorAll('section[data-role]').forEach(s => { s.hidden = !!role && !s.dataset.role.split(' ').includes(role); });
+    save('role', role || '');
+  };
+  roleButtons.forEach(b => b.addEventListener('click', () => setRole(b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.role)));
+  if (roleButtons.length) { setRole(load('role') || ''); }
+
+  // Stacked tables: each cell gets its column name in each language for the phone layout.
+  const headText = (th, l) => { const part = th.querySelector('[data-l="' + l + '"]'); return (part || th).textContent.trim(); };
+  document.querySelectorAll('table.stack').forEach(t => {
+    const head = [...t.querySelectorAll('thead th')];
+    t.querySelectorAll('tbody tr:not(.more)').forEach(tr => [...tr.children].forEach((td, i) => {
+      const th = head[i];
+      td.dataset.labelEn = th ? headText(th, 'en') : '';
+      td.dataset.labelUk = th ? headText(th, 'uk') : '';
+    }));
+  });
+
+  // Catalogue: chips of one key combine with OR, different keys and the search combine with AND.
+  // A row followed by tr.more opens that detail row on click or Enter.
+  document.querySelectorAll('[data-catalogue]').forEach(box => {
+    const table = box.querySelector('table.catalogue');
+    const rows = [...table.tBodies[0].rows].filter(r => !r.classList.contains('more'));
+    const chips = [...box.querySelectorAll('button.chip[data-key]')];
+    const search = box.querySelector('input[type="search"]');
+    const count = box.querySelector('.count');
+    const detailOf = r => (r.nextElementSibling && r.nextElementSibling.classList.contains('more') ? r.nextElementSibling : null);
+    const apply = () => {
+      const active = {};
+      chips.filter(c => c.getAttribute('aria-pressed') === 'true').forEach(c => { (active[c.dataset.key] = active[c.dataset.key] || []).push(c.dataset.value); });
+      const q = search ? search.value.trim().toLowerCase() : '';
+      let shown = 0;
+      rows.forEach(r => {
+        const byChips = Object.entries(active).every(([k, vals]) => vals.some(v => (r.dataset[k] || '').split(' ').includes(v)));
+        const on = byChips && (!q || r.textContent.toLowerCase().includes(q));
+        r.hidden = !on;
+        const more = detailOf(r);
+        if (more) { more.hidden = !on || !r.classList.contains('open'); }
+        if (on) { shown += 1; }
+      });
+      if (count) { count.textContent = shown + ' / ' + rows.length; }
+    };
+    chips.forEach(c => {
+      c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') || 'false');
+      c.addEventListener('click', () => { c.setAttribute('aria-pressed', String(c.getAttribute('aria-pressed') !== 'true')); apply(); });
+    });
+    if (search) { search.addEventListener('input', apply); }
+    rows.forEach(r => {
+      const more = detailOf(r);
+      if (!more) { return; }
+      r.classList.add('has-more');
+      r.tabIndex = 0;
+      r.setAttribute('aria-expanded', 'false');
+      const toggle = () => {
+        const open = r.classList.toggle('open');
+        r.setAttribute('aria-expanded', String(open));
+        more.hidden = !open;
+      };
+      r.addEventListener('click', e => { if (!e.target.closest('a, button')) { toggle(); } });
+      r.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+    apply();
+  });
+}
+</script>
+</body>
+</html>

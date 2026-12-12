@@ -193,8 +193,8 @@ iOS.
 
 ## Limitations
 
-- Samsung One UI draws the app icon, not the alias icon, in notification
-  cards.
+- Some launchers draw the application icon, not the alias icon, in the
+  notification card.
 - Never remove an alias from the manifest while users can have the primary
   alias disabled. The app would have no icon.
 - iOS shows a system alert that the icon changed. `setIcon` completes after
@@ -209,15 +209,24 @@ iOS.
 
 ## Restore the primary icon after an interrupted test
 
-An interrupted test can leave an alternate icon on. Enable the primary alias
-and disable the alternate alias:
+An interrupted test can leave an alternate icon on. The adb shell cannot change
+the state of a component, so use one of these ways:
 
-```sh
-adb shell pm enable io.github.valeriinov.alternate_app_icon_example/.MainActivity
-adb shell pm disable io.github.valeriinov.alternate_app_icon_example/.AlternateAppIconNewYear
-```
+- Call `AlternateAppIcon.setIcon(null)`. The integration test of the example
+  does this in `tearDown`.
+- Uninstall the app. The next install starts with the states of the manifest:
 
-Use the application id and alias names of your app.
+  ```sh
+  adb uninstall io.github.valeriinov.alternate_app_icon_example
+  ```
+
+Use the application id of your app.
+
+## Guide
+
+The full guide with the Android scheme, setup, API and troubleshooting is in
+[docs/alternate_app_icon_guide.html](https://htmlpreview.github.io/?https://github.com/valeriinov/alternate_app_icon/blob/main/docs/alternate_app_icon_guide.html)
+(source: [docs/alternate_app_icon_guide.html](docs/alternate_app_icon_guide.html)).
 
 ## License
 
