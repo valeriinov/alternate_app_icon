@@ -2,7 +2,7 @@ name: alternate_app_icon
 description: >-
   Change the launcher icon of a Flutter app on Android and iOS at runtime,
   without closing the app, plus a generator for the icon resources.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/valeriinov/alternate_app_icon
 issue_tracker: https://github.com/valeriinov/alternate_app_icon/issues
 topics:

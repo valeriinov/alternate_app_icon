@@ -1,3 +1,9 @@
+## 0.1.1
+
+- Generator: the Android layers and the legacy icon are reduced by area
+  averaging on alpha-premultiplied colour. Thin lines and edges stay smooth
+  at every density.
+
 ## 0.1.0
 
 - `AlternateAppIcon`: `isSupported`, `currentIcon`, `setIcon` and

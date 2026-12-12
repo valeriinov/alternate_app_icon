@@ -47,12 +47,7 @@ final class AndroidResources {
       );
       final int legacy = _px(GeneratorConstants.legacyIconDp, density.scale);
       files['$dir/$mipmap.png'] = encodePng(
-        copyResize(
-          flattenedIos,
-          width: legacy,
-          height: legacy,
-          interpolation: Interpolation.cubic,
-        ),
+        SourceImages.downscale(flattenedIos, legacy),
       );
     }
     final String adaptiveDir =
@@ -80,12 +75,7 @@ final class AndroidResources {
         ? Image(width: canvas, height: canvas, numChannels: 4)
         : _solid(canvas, padColor);
     final int inner = canvas - 2 * pad;
-    final Image scaled = copyResize(
-      art,
-      width: inner,
-      height: inner,
-      interpolation: Interpolation.cubic,
-    );
+    final Image scaled = SourceImages.downscale(art, inner);
     return compositeImage(
       layer,
       scaled,
