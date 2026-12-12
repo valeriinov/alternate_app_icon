@@ -27,14 +27,14 @@ dependencies:
   alternate_app_icon:
     git:
       url: https://github.com/valeriinov/alternate_app_icon
-      ref: 0.1.0
+      ref: 0.1.1
 ```
 
 Then, from pub.dev:
 
 ```yaml
 dependencies:
-  alternate_app_icon: ^0.1.0
+  alternate_app_icon: ^0.1.1
 ```
 
 Flutter minimum:

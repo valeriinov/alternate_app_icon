@@ -4,6 +4,7 @@ import 'package:alternate_app_icon/src/generator/generate_command.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 import 'package:alternate_app_icon/src/generator/icon_generator.dart';
 import 'package:alternate_app_icon/src/generator/icon_names.dart';
+import 'package:alternate_app_icon/src/generator/source_images.dart';
 import 'package:alternate_app_icon/src/generator/xcode_project.dart';
 import 'package:image/image.dart';
 import 'package:test/test.dart';
@@ -37,6 +38,51 @@ void main() {
     _iconNames_should_rejectNamesThatBreakTheGeneratedCode();
     _generateCommand_should_returnTheExitCode();
     _generateCommand_should_returnOneOnAFileSystemError();
+    _sourceImages_should_averageAThinLineWhenDownscaled();
+    _sourceImages_should_keepEdgeColourOverTransparentPixels();
+  });
+}
+
+void _sourceImages_should_averageAThinLineWhenDownscaled() {
+  test('_sourceImages_should_averageAThinLineWhenDownscaled', () {
+    final Image source = Image(width: 1024, height: 1024);
+    fill(source, color: ColorRgb8(0, 0, 0));
+    for (int y = 0; y < 1024; y++) {
+      source.setPixelRgb(512, y, 255, 255, 255);
+    }
+
+    final Image scaled = SourceImages.downscale(source, 288);
+
+    final List<num> row = [
+      for (int x = 0; x < 288; x++) scaled.getPixel(x, 100).r,
+    ];
+    final num lineSum = row.reduce((a, b) => a + b);
+    final num brightest = row.reduce((a, b) => a > b ? a : b);
+    expect(brightest, inExclusiveRange(0, 255));
+    expect(lineSum, closeTo(255 * 288 / 1024, 20));
+  });
+}
+
+void _sourceImages_should_keepEdgeColourOverTransparentPixels() {
+  test('_sourceImages_should_keepEdgeColourOverTransparentPixels', () {
+    final Image source = Image(width: 1024, height: 1024, numChannels: 4);
+    fill(source, color: ColorRgba8(0, 0, 0, 0));
+    fillRect(
+      source,
+      x1: 0,
+      y1: 0,
+      x2: 513,
+      y2: 1023,
+      color: ColorRgba8(255, 255, 255, 255),
+    );
+
+    final Image scaled = SourceImages.downscale(source, 288);
+
+    final Pixel edge = scaled.getPixel(144, 100);
+    expect(edge.a, inExclusiveRange(0, 255));
+    expect(edge.r, greaterThanOrEqualTo(250));
+    expect(edge.g, greaterThanOrEqualTo(250));
+    expect(edge.b, greaterThanOrEqualTo(250));
   });
 }
 
