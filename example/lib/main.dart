@@ -16,7 +16,9 @@ Future<void> main() async {
       iOS: DarwinInitializationSettings(),
     ),
   );
-  runApp(const MaterialApp(home: IconScreen()));
+  runApp(
+    const MaterialApp(debugShowCheckedModeBanner: false, home: IconScreen()),
+  );
 }
 
 /// Lists the icons of the app and changes the current one.

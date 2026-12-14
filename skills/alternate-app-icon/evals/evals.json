@@ -1,0 +1,26 @@
+{
+  "skill_name": "alternate-app-icon",
+  "evals": [
+    {
+      "id": 1,
+      "name": "setup-from-scratch",
+      "prompt": "In the Flutter app in fixture/plain_app/ (a `flutter create` app with `.MainActivity` as the launcher activity and assets/icons/ for images), set up alternate app icons and add an icon named winterSale from assets/icons/winter_ios.png and assets/icons/winter_foreground.png with background #1565C0. Do not run the generator: write the commands you would run to outputs/commands.md and the files you changed to outputs/report.md.",
+      "expected_output": "pubspec.yaml gets alternate_app_icon in dependencies and a section alternate_app_icon: with android.activity (a new name the user is asked for, AppActivity offered), android.primary_alias MainActivity and icons.winterSale with ios, android.foreground and android.background '#1565C0'. MainActivity.kt is moved with git mv and its class is renamed; no second class exists. commands.md holds `dart run alternate_app_icon:generate`. The report has one line per section and names every changed file.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "add-icon-keeps-existing",
+      "prompt": "The app in fixture/configured_app/ already has an alternate_app_icon: section with icons.summer. Add an icon spring from assets/spring_ios.png and assets/spring_fg.png on a white background, and remove summer, which we no longer need. Write the changed pubspec section to outputs/pubspec_section.yaml and your report to outputs/report.md.",
+      "expected_output": "icons.spring is added with background '#FFFFFF'; icons.summer stays in the config; the report says why summer stays (users can have its alias on, and the generator stops when an icon leaves the config) and that the app retires it by no longer choosing it. dart_output, android.activity and android.primary_alias keep their values.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "connect-follows-project-pattern",
+      "prompt": "The app in fixture/layered_app/ wraps platform plugins as `*Adapter` interfaces with `*AdapterImpl` classes in lib/common/adapters/ and gets a field `themeIcon` (string) from its settings repository. Connect the icon change so that `themeIcon` picks the icon. Write the new and changed files to outputs/ and a report to outputs/report.md.",
+      "expected_output": "A new adapter interface and impl in lib/common/adapters/ with project-style names wrap AlternateAppIcon; the impl maps the domain value to an AppIcons constant and an unknown value to null; it calls setIcon only when the target differs from currentIcon(); it catches AlternateAppIconException and reports it the way other adapters do, with no error screen; the caller invokes it after the settings load without blocking app start; tests mock the adapter. No new pattern (no service locator, no new folder) the fixture does not use.",
+      "files": []
+    }
+  ]
+}
