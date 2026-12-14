@@ -1,3 +1,9 @@
+## 0.1.4
+
+- pub.dev: the preview image has no text, so it stays sharp in the
+  190 px package card.
+- No change to the package code.
+
 ## 0.1.3
 
 - pub.dev: a square preview image and sharper demo GIFs (540 px wide).
