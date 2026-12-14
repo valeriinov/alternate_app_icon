@@ -29,6 +29,9 @@ jobs:
       - name: Install packages
         run: flutter pub get
 
+      - name: Check the docs
+        run: dart run tool/check_docs.dart
+
       - name: Analyze
         run: flutter analyze
 

@@ -1,5 +1,7 @@
 # alternate_app_icon
 
+![alternate_app_icon](https://raw.githubusercontent.com/valeriinov/alternate_app_icon/main/docs/media/banner.png)
+
 Change the launcher icon of a Flutter app at runtime on Android and iOS.
 
 ```dart
@@ -16,25 +18,25 @@ await AlternateAppIcon.setIcon(null); // back to the primary icon
 
 ## Demo
 
-<!-- GIFs of the icon change on Android and iOS go here. -->
+| Android | iOS |
+|---|---|
+| <img src="https://raw.githubusercontent.com/valeriinov/alternate_app_icon/main/screenshots/android.gif" width="260" alt="The icon changes on Android"> | <img src="https://raw.githubusercontent.com/valeriinov/alternate_app_icon/main/screenshots/ios.gif" width="260" alt="The icon changes on iOS"> |
 
 ## Install
 
-Use the git tag until the package is on pub.dev:
+```yaml
+dependencies:
+  alternate_app_icon: ^0.1.2
+```
+
+Or use the git tag:
 
 ```yaml
 dependencies:
   alternate_app_icon:
     git:
       url: https://github.com/valeriinov/alternate_app_icon
-      ref: 0.1.1
-```
-
-Then, from pub.dev:
-
-```yaml
-dependencies:
-  alternate_app_icon: ^0.1.1
+      ref: 0.1.2
 ```
 
 Flutter minimum:
@@ -199,6 +201,9 @@ iOS.
   alias disabled. The app would have no icon.
 - iOS shows a system alert that the icon changed. `setIcon` completes after
   the user taps OK.
+- The system writes that alert in the language of the device. The language
+  of the app, set in the app or in the iOS Settings of the app, does not
+  change it. No public API changes the text of the alert.
 - On iOS, `setIcon` waits until the app is active when the app is not active.
   While one request waits or runs, a new request joins the queue. The last
   request wins. Each earlier request completes without a change.
@@ -222,10 +227,26 @@ the state of a component, so use one of these ways:
 
 Use the application id of your app.
 
+## Agent skill
+
+The skill `alternate-app-icon` lets a coding agent do the setup for you. It
+adds the package, renames the launcher activity, writes the config, runs the
+generator, adds an icon, and connects the icon change to your app code. It
+follows the architecture and the names of your project.
+
+Install it with [npx skills](https://github.com/vercel-labs/skills), pinned to
+the package version:
+
+```sh
+npx skills add https://github.com/valeriinov/alternate_app_icon/tree/0.1.2
+```
+
+Then ask your agent, for example: "add an Easter icon".
+
 ## Guide
 
-The full guide with the Android scheme, setup, API and troubleshooting is in
-[docs/alternate_app_icon_guide.html](https://htmlpreview.github.io/?https://github.com/valeriinov/alternate_app_icon/blob/main/docs/alternate_app_icon_guide.html)
+The full guide with the Android scheme, setup, API and troubleshooting is at
+[valeriinov.github.io/alternate_app_icon](https://valeriinov.github.io/alternate_app_icon/alternate_app_icon_guide.html)
 (source: [docs/alternate_app_icon_guide.html](docs/alternate_app_icon_guide.html)).
 
 ## License

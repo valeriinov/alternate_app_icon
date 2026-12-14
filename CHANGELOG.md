@@ -1,3 +1,12 @@
+## 0.1.2
+
+- Documentation link to the published guide.
+- Banner and demo GIFs on pub.dev and in the README.
+- Agent skill `alternate-app-icon`, installed with `npx skills`.
+- Example app: new launcher icons; the release build keeps the
+  notification icon and starts.
+- No change to the package code.
+
 ## 0.1.1
 
 - Generator: the Android layers and the legacy icon are reduced by area

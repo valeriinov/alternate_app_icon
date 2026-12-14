@@ -97,4 +97,4 @@ alternate_app_icon:
       ios: assets/new_year_ios.png
       android:
         foreground: assets/new_year_android_foreground.png
-        background: '#C62828'
+        background: '#173404'

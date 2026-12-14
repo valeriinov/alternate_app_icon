@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'alternate_app_icon'
-  s.version          = '0.1.1'
+  s.version          = '0.1.2'
   s.summary          = 'Switch the app icon at runtime on iOS and Android.'
   s.description      = <<-DESC
 Switch the app icon at runtime on iOS and Android without closing the app.

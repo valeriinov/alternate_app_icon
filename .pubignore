@@ -34,3 +34,8 @@ pubspec.lock
 
 # Repository-only files
 .github/
+
+# Not published
+docs/
+skills/
+tool/
