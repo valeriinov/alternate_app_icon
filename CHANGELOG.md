@@ -1,3 +1,9 @@
+## 0.1.5
+
+- Generator sources grouped by role: `config/`, `android/`, `ios/` and
+  `output/`. The colour type has its own file.
+- No change to the behaviour or the public API.
+
 ## 0.1.4
 
 - pub.dev: the preview image has no text, so it stays sharp in the

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:alternate_app_icon/src/generator/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 
 /// Checks the Kotlin or Java class of the launcher activity.

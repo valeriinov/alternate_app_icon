@@ -1,36 +1,8 @@
-import 'package:alternate_app_icon/src/generator/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/icon_names.dart';
+import 'package:alternate_app_icon/src/generator/config/rgb_color.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
-import 'package:alternate_app_icon/src/generator/icon_names.dart';
 import 'package:yaml/yaml.dart';
-
-/// A solid colour from a `#RRGGBB` text.
-final class RgbColor {
-  /// Red channel, 0 to 255.
-  final int red;
-
-  /// Green channel, 0 to 255.
-  final int green;
-
-  /// Blue channel, 0 to 255.
-  final int blue;
-
-  /// Creates a colour from its three channels.
-  const RgbColor(this.red, this.green, this.blue);
-
-  /// Parses `#RRGGBB`.
-  ///
-  /// Returns `null` when [text] has a different shape.
-  static RgbColor? tryParse(String text) {
-    if (!RegExp(r'^#[0-9a-fA-F]{6}$').hasMatch(text)) {
-      return null;
-    }
-    return RgbColor(
-      int.parse(text.substring(1, 3), radix: 16),
-      int.parse(text.substring(3, 5), radix: 16),
-      int.parse(text.substring(5, 7), radix: 16),
-    );
-  }
-}
 
 /// Background layer of an adaptive icon.
 sealed class AndroidBackground {

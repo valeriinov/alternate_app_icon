@@ -1,11 +1,11 @@
 import 'dart:io';
 
+import 'package:alternate_app_icon/src/generator/config/icon_names.dart';
 import 'package:alternate_app_icon/src/generator/generate_command.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 import 'package:alternate_app_icon/src/generator/icon_generator.dart';
-import 'package:alternate_app_icon/src/generator/icon_names.dart';
-import 'package:alternate_app_icon/src/generator/source_images.dart';
-import 'package:alternate_app_icon/src/generator/xcode_project.dart';
+import 'package:alternate_app_icon/src/generator/ios/xcode_project.dart';
+import 'package:alternate_app_icon/src/generator/output/source_images.dart';
 import 'package:image/image.dart';
 import 'package:test/test.dart';
 
