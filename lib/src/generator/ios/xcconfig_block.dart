@@ -1,4 +1,4 @@
-import 'package:alternate_app_icon/src/generator/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 
 /// Writes the alternate icon names into the text of an xcconfig file.

@@ -1,7 +1,7 @@
-import 'package:alternate_app_icon/src/generator/constants.dart';
-import 'package:alternate_app_icon/src/generator/generator_config.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/generator_config.dart';
+import 'package:alternate_app_icon/src/generator/config/icon_names.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
-import 'package:alternate_app_icon/src/generator/icon_names.dart';
 import 'package:xml/xml.dart';
 import 'package:xml/xml_events.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:alternate_app_icon/src/generator/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 
 /// Reads `project.pbxproj` for the xcconfig files of the Runner target.

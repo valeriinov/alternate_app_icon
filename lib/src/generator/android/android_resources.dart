@@ -1,7 +1,8 @@
-import 'package:alternate_app_icon/src/generator/constants.dart';
-import 'package:alternate_app_icon/src/generator/generator_config.dart';
-import 'package:alternate_app_icon/src/generator/icon_names.dart';
-import 'package:alternate_app_icon/src/generator/source_images.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/generator_config.dart';
+import 'package:alternate_app_icon/src/generator/config/icon_names.dart';
+import 'package:alternate_app_icon/src/generator/config/rgb_color.dart';
+import 'package:alternate_app_icon/src/generator/output/source_images.dart';
 import 'package:image/image.dart';
 
 typedef _LayerBuilder = Image Function(int canvas, int pad);

@@ -1,18 +1,18 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:alternate_app_icon/src/generator/activity_source.dart';
-import 'package:alternate_app_icon/src/generator/android_resources.dart';
-import 'package:alternate_app_icon/src/generator/constants.dart';
-import 'package:alternate_app_icon/src/generator/dart_constants.dart';
-import 'package:alternate_app_icon/src/generator/generated_files.dart';
-import 'package:alternate_app_icon/src/generator/generator_config.dart';
+import 'package:alternate_app_icon/src/generator/android/activity_source.dart';
+import 'package:alternate_app_icon/src/generator/android/android_resources.dart';
+import 'package:alternate_app_icon/src/generator/android/manifest_editor.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/generator_config.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
-import 'package:alternate_app_icon/src/generator/ios_icon_set.dart';
-import 'package:alternate_app_icon/src/generator/manifest_editor.dart';
-import 'package:alternate_app_icon/src/generator/source_images.dart';
-import 'package:alternate_app_icon/src/generator/xcconfig_block.dart';
-import 'package:alternate_app_icon/src/generator/xcode_project.dart';
+import 'package:alternate_app_icon/src/generator/ios/ios_icon_set.dart';
+import 'package:alternate_app_icon/src/generator/ios/xcconfig_block.dart';
+import 'package:alternate_app_icon/src/generator/ios/xcode_project.dart';
+import 'package:alternate_app_icon/src/generator/output/dart_constants.dart';
+import 'package:alternate_app_icon/src/generator/output/generated_files.dart';
+import 'package:alternate_app_icon/src/generator/output/source_images.dart';
 import 'package:image/image.dart';
 
 /// What a generator run did.

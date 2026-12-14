@@ -1,7 +1,7 @@
 import 'dart:io';
 import 'dart:math' as math;
 
-import 'package:alternate_app_icon/src/generator/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
 import 'package:alternate_app_icon/src/generator/generator_exception.dart';
 import 'package:image/image.dart';
 

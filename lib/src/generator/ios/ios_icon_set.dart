@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:alternate_app_icon/src/generator/constants.dart';
-import 'package:alternate_app_icon/src/generator/generator_config.dart';
+import 'package:alternate_app_icon/src/generator/config/constants.dart';
+import 'package:alternate_app_icon/src/generator/config/generator_config.dart';
 import 'package:image/image.dart';
 
 /// Builds the single-size `.appiconset` of one alternate iOS icon.

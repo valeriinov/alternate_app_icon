@@ -26,7 +26,7 @@ await AlternateAppIcon.setIcon(null); // back to the primary icon
 
 ```yaml
 dependencies:
-  alternate_app_icon: ^0.1.4
+  alternate_app_icon: ^0.1.5
 ```
 
 Or use the git tag:
@@ -36,7 +36,7 @@ dependencies:
   alternate_app_icon:
     git:
       url: https://github.com/valeriinov/alternate_app_icon
-      ref: 0.1.4
+      ref: 0.1.5
 ```
 
 Flutter minimum:
@@ -238,7 +238,7 @@ Install it with [npx skills](https://github.com/vercel-labs/skills), pinned to
 the package version:
 
 ```sh
-npx skills add https://github.com/valeriinov/alternate_app_icon/tree/0.1.4
+npx skills add https://github.com/valeriinov/alternate_app_icon/tree/0.1.5
 ```
 
 Then ask your agent, for example: "add an Easter icon".
