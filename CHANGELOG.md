@@ -1,3 +1,8 @@
+## 0.1.3
+
+- pub.dev: a square preview image and sharper demo GIFs (540 px wide).
+- No change to the package code.
+
 ## 0.1.2
 
 - Documentation link to the published guide.
